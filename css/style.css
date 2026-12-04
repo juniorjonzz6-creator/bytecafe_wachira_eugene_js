@@ -515,6 +515,23 @@ main > section {             /* child combinator */
   border-radius: 6px;
 }
 
+.sort-control {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sort-control select {
+  min-width: 12rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  border: 1px solid #c9b8a6;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+}
+
 .status {
   min-height: 1.6em;
   margin: 0 0 0.5rem;
@@ -574,6 +591,28 @@ main > section {             /* child combinator */
 .order-list .item-name { flex: 1; }
 .order-list .qty { color: var(--muted); }
 
+.quantity-controls {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.qty-btn {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--brown);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--brown);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qty-btn:hover {
+  background: var(--brown);
+  color: #fff;
+}
+
 .remove-btn {
   border: none;
   background: none;
@@ -615,6 +654,62 @@ main > section {             /* child combinator */
   text-align: center;
   font-weight: 600;
   color: #2e7d4f;
+}
+
+.theme-toggle {
+  border: 1px solid #fff;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--gold);
+  color: var(--brown-dark);
+}
+
+body.dark {
+  --text: #f3e6d6;
+  --muted: #c8b9a8;
+  --cream: #1f1712;
+  background-color: var(--cream);
+}
+
+body.dark h2,
+body.dark .menu-table td,
+body.dark .order-list,
+body.dark .booking-form,
+body.dark .order-panel,
+body.dark .menu-table,
+body.dark .booking-form input,
+body.dark .booking-form textarea {
+  color: var(--text);
+}
+
+body.dark .menu-table,
+body.dark .menu-table tbody tr:nth-child(even),
+body.dark .order-panel,
+body.dark .booking-form,
+body.dark .card,
+body.dark .filter,
+body.dark .sort-control select,
+body.dark .qty-btn {
+  background-color: #2b211b;
+}
+
+body.dark .menu-table tbody tr:hover {
+  background-color: #3a2d24;
+}
+
+body.dark .search input,
+body.dark .booking-form input,
+body.dark .booking-form textarea {
+  background-color: #2b211b;
+  color: var(--text);
+  border-color: #76624f;
 }
 
 @media (max-width: 640px) {

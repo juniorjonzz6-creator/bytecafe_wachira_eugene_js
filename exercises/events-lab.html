@@ -105,6 +105,9 @@
     keyBox.addEventListener('keydown', (event) => {
       log(`keydown: key = "${event.key}"`);
       // EXPERIMENT C2: stop the user from typing digits. Write your code here.
+      if (event.key >= '0' && event.key <= '9') {
+        event.preventDefault();
+      }
     });
     keyBox.addEventListener('input', () => log(`input: value is now "${keyBox.value}"`));
   </script>

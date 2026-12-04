@@ -85,3 +85,10 @@ export function removeFromOrder(order, id) {
   // 2i: keep every line except the matching id.
   return order.filter((line) => line.id !== id);
 }
+
+// 3. Remove one unit, or remove the whole line when quantity reaches zero.
+export function decreaseQty(order, id) {
+  return order
+    .map((line) => line.id === id ? { ...line, qty: line.qty - 1 } : line)
+    .filter((line) => line.qty > 0);
+}

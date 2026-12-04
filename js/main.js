@@ -8,7 +8,7 @@
 // =====================================================================
 import {
   formatPrice, greeting, isOpen, filterByCategory, searchItems,
-  orderTotal, countItems, addToOrder, removeFromOrder,
+  orderTotal, countItems, addToOrder, removeFromOrder, decreaseQty,
 } from './logic.js';
 
 console.log('main.js is running');                    // PART 0: check the console
@@ -35,6 +35,22 @@ if (isOpen(now.getDay(), now.getHours())) {
   openStatus.classList.add('is-closed');
 }
 
+// Extension 4: toggle dark mode and remember the choice in localStorage.
+const themeButton = document.createElement('button');
+themeButton.type = 'button';
+themeButton.className = 'theme-toggle';
+const savedTheme = localStorage.getItem('byteCafeTheme');
+document.body.classList.toggle('dark', savedTheme === 'dark');
+themeButton.textContent = savedTheme === 'dark' ? 'Light mode' : 'Dark mode';
+themeButton.setAttribute('aria-pressed', savedTheme === 'dark' ? 'true' : 'false');
+themeButton.addEventListener('click', () => {
+  const darkEnabled = document.body.classList.toggle('dark');
+  themeButton.textContent = darkEnabled ? 'Light mode' : 'Dark mode';
+  themeButton.setAttribute('aria-pressed', darkEnabled ? 'true' : 'false');
+  localStorage.setItem('byteCafeTheme', darkEnabled ? 'dark' : 'light');
+});
+document.querySelector('.site-header').append(themeButton);
+
 
 // ---------------------------------------------------------------------
 // Application state: the data the page is drawn from
@@ -43,6 +59,7 @@ let menu = [];                 // PART 8: fetch this from data/menu.json
 let category = 'all';          // the active filter button
 let searchText = '';           // what is typed in the search box
 let order = loadOrder();       // PART 6: restore the browser-saved order
+let sortMode = 'name';
 
 // ---------------------------------------------------------------------
 // PART 4 – Render the menu: create one table row per item
@@ -84,7 +101,15 @@ function createRow(item) {
 // 4b. Empty the table body, then add one row per visible item
 function renderMenu() {
   // 5c: combine category filtering and text search for the visible items.
-  const visible = searchItems(filterByCategory(menu, category), searchText);
+  let visible = searchItems(filterByCategory(menu, category), searchText);
+  visible = [...visible];
+  if (sortMode === 'name') {
+    visible.sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sortMode === 'price-low') {
+    visible.sort((a, b) => a.price - b.price);
+  } else if (sortMode === 'price-high') {
+    visible.sort((a, b) => b.price - a.price);
+  }
 
   menuBody.replaceChildren();
   for (const item of visible) {
@@ -118,6 +143,34 @@ filters.addEventListener('click', (event) => {
 document.querySelector('#search').addEventListener('input', (event) => {
   searchText = event.target.value;
   renderMenu();
+});
+
+// Extension 1: sort the filtered menu without changing the original menu data.
+const menuTools = document.querySelector('.menu-tools');
+const sortControl = document.createElement('div');
+sortControl.className = 'sort-control';
+sortControl.innerHTML = `
+  <label for="sort-menu">Sort menu</label>
+  <select id="sort-menu">
+    <option value="name">Name</option>
+    <option value="price-low">Price: low to high</option>
+    <option value="price-high">Price: high to low</option>
+  </select>
+`;
+menuTools.append(sortControl);
+document.querySelector('#sort-menu').addEventListener('change', (event) => {
+  sortMode = event.target.value;
+  renderMenu();
+});
+
+// Extension 3: Escape clears the search and restores the full menu.
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  const searchBox = document.querySelector('#search');
+  searchBox.value = '';
+  searchText = '';
+  renderMenu();
+  searchBox.focus();
 });
 
 
@@ -154,13 +207,30 @@ function renderOrder() {
     const linePrice = document.createElement('span');
     linePrice.className = 'line-price';
     linePrice.textContent = formatPrice(line.price * line.qty);
+    const quantity = document.createElement('div');
+    quantity.className = 'quantity-controls';
+    const decrease = document.createElement('button');
+    decrease.type = 'button';
+    decrease.className = 'qty-btn';
+    decrease.dataset.action = 'decrease';
+    decrease.dataset.id = line.id;
+    decrease.setAttribute('aria-label', `Decrease ${line.name} quantity`);
+    decrease.textContent = '−';
+    const increase = document.createElement('button');
+    increase.type = 'button';
+    increase.className = 'qty-btn';
+    increase.dataset.action = 'increase';
+    increase.dataset.id = line.id;
+    increase.setAttribute('aria-label', `Increase ${line.name} quantity`);
+    increase.textContent = '+';
+    quantity.append(decrease, increase);
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'remove-btn';
     remove.dataset.id = line.id;
     remove.setAttribute('aria-label', `Remove ${line.name}`);
     remove.textContent = '×';
-    li.append(name, qty, linePrice, remove);
+    li.append(name, qty, quantity, linePrice, remove);
     orderList.append(li);
   }
 
@@ -171,6 +241,20 @@ function renderOrder() {
 
 // 6c. Remove buttons (delegation on orderList) and the "Clear order" button
 orderList.addEventListener('click', (event) => {
+  const quantityButton = event.target.closest('.qty-btn');
+  if (quantityButton) {
+    const id = Number(quantityButton.dataset.id);
+    if (quantityButton.dataset.action === 'increase') {
+      const line = order.find((item) => item.id === id);
+      if (line) order = addToOrder(order, line);
+    } else {
+      order = decreaseQty(order, id);
+    }
+    saveOrder();
+    renderOrder();
+    return;
+  }
+
   const button = event.target.closest('.remove-btn');
   if (!button) return;
 
